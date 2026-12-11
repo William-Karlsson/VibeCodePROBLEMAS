@@ -25,13 +25,19 @@ rabattkoder = {
 }
 
 def validera_ny_användare(namn, ålder):
-    # TODO: Kasta ValueError om namn är tomt eller ålder < 13
+    if not namn.strip() or ålder < 13:
+        raise ValueError("Namnet får inte vara tomt och åldern måste vara minst 13 år.")
     användare.append(namn)
     användar_åldrar.append(ålder)
 
 def beräkna_royalty(antal_spelningar, antal_artister, år):
-    # TODO: Spotify grundades 2006 - använd assert eller raise för årtal < 2006!
-    # TODO: Kan ge ZeroDivisionError om antal_artister är 0
+    if år < 2006:
+        raise ValueError("Årtalet kan inte vara tidigare än 2006, då Spotify grundades 2006.")
+    if antal_spelningar < 0:
+        raise ValueError("Antal spelningar får inte vara negativt.")
+
+    if antal_artister <= 0:
+        raise ZeroDivisionError("Antal artister måste vara minst 1.")
     total_pott = antal_spelningar * 0.04
     return total_pott / antal_artister
 
@@ -40,59 +46,90 @@ def visa_användare():
     for i in range(len(användare)):
         print(f"{i}: {användare[i]}")
         
-    val = int(input("Välj index för att se ålder: "))
-    # Tänk på att negativa tal som -1 fungerar i Python-listor men borde stoppas!
-    print(f"{användare[val]} är {användar_åldrar[val]} år gammal.")
+    try:
+        val = int(input("Välj index för att se ålder: "))
+        
+        if val < 0:
+            raise IndexError("Negativ index är inte tillåten.")
+            
+        print(f"{användare[val]} är {användar_åldrar[val]} år gammal.")
+    except ValueError:
+        print("Fel: Du måste ange en siffra.")
+    except IndexError:
+        print("Fel: Ogiltigt index.")
 
 def skapa_användare():
-    namn = input("Ange namn på ny användare: ")
-    ålder = int(input("Ange ålder: "))
-    validera_ny_användare(namn, ålder)
-    print(f"Användaren {namn} har lagts till!")
+    try:
+        namn = input("Ange namn på ny användare: ")
+        ålder = int(input("Ange ålder: "))
+        validera_ny_användare(namn, ålder)
+        print(f"Användaren {namn} har lagts till!")
+    except ValueError as e:
+        print(f"Fel: {e}")
 
 def lägg_till_i_spellista():
     print("\n--- Tillgängliga låtar ---")
     for i in range(len(låtar)):
         print(f"{i}: {låtar[i]} ({låt_längder[i]} sek)")
         
-    val = int(input("Välj låtnummer att lägga till: "))
-    min_spellista.append(låtar[val])
-    min_spellista_längder.append(låt_längder[val])
-    print(f"La till '{låtar[val]}' i din spellista.")
+    try:
+        val = int(input("Välj låtnummer att lägga till: "))
+        if val < 0:
+            raise IndexError
+        min_spellista.append(låtar[val])
+        min_spellista_längder.append(låt_längder[val])
+        print(f"La till '{låtar[val]}' i din spellista.")
+    except ValueError:
+        print("Fel: Du måste ange ett heltal.")
+    except IndexError:
+        print("Fel: Låtnumret finns inte.")
 
 def visa_spellista():
     print("\n--- Din spellista ---")
     for i in range(len(min_spellista)):
         print(f"- {min_spellista[i]} ({min_spellista_längder[i]} sek)")
         
-    # Kraschar med ZeroDivisionError om spellistan är tom!
-    snitt = sum(min_spellista_längder) / len(min_spellista_längder)
-    print(f"Totalt {len(min_spellista)} låtar. Snittlängd: {snitt:.1f} sekunder.")
+    try:
+        snitt = sum(min_spellista_längder) / len(min_spellista_längder)
+        print(f"Totalt {len(min_spellista)} låtar. Snittlängd: {snitt:.1f} sekunder.")
+    except ZeroDivisionError:
+        print("Spellistan är tom så ingen snittlängd kan beräknas.")
 
 def skapa_ny_låt():
-    titel = input("Ange artist och låttitel: ")
-    sekunder = int(input("Ange längd i sekunder: "))
-    
-    # TODO: Kasta ValueError om sekunder är 0 eller negativt!
-    låtar.append(titel)
-    låt_längder.append(sekunder)
-    print("Låten sparades!")
+    try:
+        titel = input("Ange artist och låttitel: ")
+        if not titel.strip():
+            raise ValueError("Låttiteln får inte vara tom.")
+        sekunder = int(input("Ange längd i sekunder: "))
+        
+        if sekunder <= 0:
+            raise ValueError("Längden måste vara längre än 0 sekunder.")
+        låtar.append(titel)
+        låt_längder.append(sekunder)
+        print("Låten sparades!")
+    except ValueError as e:
+        print(f"Fel: {e}")
 
 def köpa_premium():
     pris = 119
     kod = input("Ange rabattkod (t.ex. STUDENT eller INGEN): ").upper()
     
-    # Kraschar med KeyError om koden inte finns
-    slutpris = pris * rabattkoder[kod]
-    print(f"Ditt pris för Spotify Premium blir: {slutpris:.2f} kr/mån.")
+    try:
+        slutpris = pris * rabattkoder[kod]
+        print(f"Ditt pris för Spotify Premium blir: {slutpris:.2f} kr/mån.")
+    except KeyError:
+        print("Fel: Ogiltig rabattkod.")
 
 def hantera_royalty():
-    spelningar = int(input("Antal spelningar: "))
-    artister = int(input("Antal artister som delar på låten: "))
-    år = int(input("Vilket år gäller utbetalningen? "))
-    
-    summa = beräkna_royalty(spelningar, artister, år)
-    print(f"Utbetalning per artist: {summa:.2f} kr")
+    try:
+        spelningar = int(input("Antal spelningar: "))
+        artister = int(input("Antal artister som delar på låten: "))
+        år = int(input("Vilket år gäller utbetalningen? "))
+        
+        summa = beräkna_royalty(spelningar, artister, år)
+        print(f"Utbetalning per artist: {summa:.2f} kr")
+    except (ValueError, ZeroDivisionError) as e:
+        print(f"Fel: {e}")
 
 def main():
     while True:
@@ -128,4 +165,9 @@ def main():
         else:
             print("Ogiltigt menyval, försök igen.")
 
-main()
+try:
+    main()
+except KeyboardInterrupt:
+    print("\nProgrammet avslutades. Ha en trevlig dag!")
+except Exception as e:
+    print("Programmet avslutades oväntat:", e)
